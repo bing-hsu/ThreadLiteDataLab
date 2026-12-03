@@ -204,3 +204,5 @@ pulled in transitively.
 - 姓名 / Name：Gao Bingxu
 - 邮箱 / Email：bingxug@gmail.com
 - 频道 / Channel：光明线头的数据实验室（ThreadLite Data Lab）
+  - [YouTube](https://www.youtube.com/@bg_x6558)
+  - [哔哩哔哩 / Bilibili](https://space.bilibili.com/3690988535023772)
