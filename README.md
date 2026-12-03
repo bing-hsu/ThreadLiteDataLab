@@ -18,6 +18,12 @@
 ├── 20261003_AB_Test/
 │   ├── notebook.ipynb        # A/B 测试分析 Notebook / A/B test analysis notebook
 │   └── AB_Test_Results.csv   # 实验数据（约 10,000 行）/ experiment dataset (~10,000 rows)
+├── 20261203_Survival_Analysis/
+│   ├── notebook.ipynb        # 客户流失分析 / Customer churn analysis
+│   ├── Telco-Customer-Churn.csv # 电信客户数据 / Telco customer data
+│   ├── libchurn/             # 留存决策计算 / Retention decision calculations
+│   ├── figures/              # Notebook 中引用的图示 / Notebook illustrations
+│   └── requirements.txt      # 生存分析项目依赖 / Survival analysis dependencies
 ├── pyproject.toml            # 项目元数据与依赖声明 / project metadata & dependencies
 ├── uv.lock                   # uv 锁文件（锁定精确版本）/ uv lock file (pinned versions)
 ├── requirements.txt          # pip 依赖清单（含哈希）/ pip requirements (with hashes)
@@ -25,7 +31,7 @@
 └── .gitignore
 ```
 
-## 当前项目 / Current Project
+## 项目 / Projects
 
 - **20261003_AB_Test**：一次 A/B 测试的收入分析。 使用 **卡方拟合优度检验** 做样
   本比例偏差（SRM）检查、检查 **SUTVA**， 再用 **两阶段 GLM** 分别分析转化率
@@ -38,9 +44,19 @@
   logistic) and ARPPU (Gamma + log link) — followed by **MDE / statistical
   power** and required sample-size analysis.
 
+- **[20261203_Survival_Analysis](20261203_Survival_Analysis/)**：从电信客户的在网时长和
+  流失状态出发，处理右删失，用 Kaplan–Meier 曲线探索客群差异，再拟合 Cox PH 和
+  Weibull AFT。用留出的测试集比较 C-index、IPCW Brier 分数和分组校准，并演示如何
+  划分生命周期流失风险、估算剩余 LTV 和获客成本上限，以及按预期净回报排列短期挽留优先级。
+
+- **20261203_Survival_Analysis**: a customer churn case study with right-censored
+  follow-up data, Kaplan–Meier exploration, and Cox PH and Weibull AFT modeling.
+  It compares the models on a held-out test set and applies them to lifecycle
+  risk, remaining customer lifetime value, and retention prioritization.
+
 ---
 
-## 环境要求 / Requirements
+## A/B 测试环境要求 / A/B Test Requirements
 
 | 项目 / Item                | 要求 / Requirement                                                                                                                     |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -48,7 +64,7 @@
 | 包管理器 / Package manager | 推荐 `uv`（也提供 `pip` 方案 / pip also supported）                                                                                    |
 | 依赖 / Dependencies        | 见 `pyproject.toml`（duckdb、pandas、numpy、scipy、statsmodels、matplotlib、seaborn、scikit-learn、pingouin、jupyterlab、jupytext 等） |
 
-## 快速开始 / Quick Start
+## A/B 测试快速开始 / A/B Test Quick Start
 
 ### 方式 A：使用 uv（推荐 / Recommended）
 
@@ -98,6 +114,34 @@ jupyter lab
 
 ---
 
+## 生存分析快速开始 / Survival Analysis Quick Start
+
+从仓库根目录执行以下命令，为生存分析项目创建独立环境。Notebook 已在 Python
+3.15.2 下运行验证。Run these commands from the repository root to set up the
+survival analysis environment. The notebook was verified with Python 3.15.2.
+
+```bash
+cd 20261203_Survival_Analysis
+uv venv --python 3.15
+source .venv/bin/activate
+uv pip install -r requirements.txt
+jupyter lab
+```
+
+Windows PowerShell 使用 `.venv\Scripts\Activate.ps1` 激活环境。使用 pip 时，可用
+`python -m venv .venv` 创建环境，激活后运行 `python -m pip install -r requirements.txt`。
+
+打开 [notebook.ipynb](20261203_Survival_Analysis/notebook.ipynb)，从上到下运行全部单元。
+`libchurn` 会直接使用本次拟合的两个模型。风险阈值、毛利率、挽留成功率和干预成本是案例
+输入，可以在最后一节调整。
+
+Open [notebook.ipynb](20261203_Survival_Analysis/notebook.ipynb) and run all cells
+in order. `libchurn` uses the two models fitted in the notebook. The last section
+lets you change the scenario assumptions for risk thresholds, margins,
+retention success, and intervention costs.
+
+---
+
 ## 数据文件 / Data File
 
 - 本仓库已包含 `20261003_AB_Test/AB_Test_Results.csv`（约 10,000 行，列为
@@ -109,6 +153,14 @@ jupyter lab
   000 rows; columns `USER_ID`, `VARIANT_NAME`, `REVENUE`).
 - The notebook automatically searches for this file next to itself or at the
   repo root, and fails with a clear message if it is missing.
+
+- 生存分析使用随项目附带的
+  [Telco-Customer-Churn.csv](20261203_Survival_Analysis/Telco-Customer-Churn.csv)。
+  原始数据有 7,043 行、21 列。`tenure` 记录在网月数，`Churn` 标记观察窗口内是否发生流失。
+  [Telco Customer Churn 数据来源](https://www.kaggle.com/datasets/blastchar/telco-customer-churn)
+
+- The included Telco Customer Churn CSV has 7,043 rows and 21 columns. `tenure`
+  records observed months and `Churn` records whether churn was observed.
 
 ---
 
@@ -130,7 +182,7 @@ sudo apt-get install fonts-noto-cjk
 
 ---
 
-## 复现说明 / Reproducibility Notes
+## A/B 测试复现说明 / A/B Test Reproducibility Notes
 
 | 文件 / File        | 作用 / Purpose                                                                                   |
 | ------------------ | ------------------------------------------------------------------------------------------------ |
